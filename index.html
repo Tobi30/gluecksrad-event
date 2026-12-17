@@ -80,7 +80,7 @@
       width: 100%;
       height: auto;
       border-radius: 50%;
-      border: 16px solid var(--gray-900);
+      border: 4px solid var(--titanium);
       box-shadow: 0 0 0 4px var(--titanium), 0 16px 48px rgba(0,0,0,.18);
       cursor: pointer;
     }
@@ -88,22 +88,31 @@
     .pointer {
       position: absolute;
       z-index: 1;
-      top: -8px;
+      top: -16px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
       border-left: 18px solid transparent;
       border-right: 18px solid transparent;
-      border-top: 40px solid var(--white);
+      border-top: 48px solid var(--white);
       filter: drop-shadow(0 4px 4px rgba(0,0,0,.25));
+    }
+    .pointer::after {
+      content: "";
+      position: absolute;
+      top: -43px;
+      left: -12px;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 32px solid var(--primary);
     }
     .hub {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 22%;
+      width: 23%;
       aspect-ratio: 1;
       display: grid;
       place-content: center;
@@ -117,6 +126,15 @@
       font-weight: 700;
       pointer-events: none;
     }
+    .hub svg { width: 30px; height: 30px; margin: var(--space-xs) auto 0; stroke: var(--secondary); fill: none; stroke-width: 2; }
+    #confetti {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .confetti-piece { position: absolute; top: -16px; width: 8px; height: 16px; }
     @media (max-width: 767px) {
       main { display: flex; flex-direction: column-reverse; gap: var(--space-sm); padding: var(--space-md) var(--space-sm); }
       .wheel-wrap { max-width: 440px; }
@@ -136,14 +154,17 @@
         <strong id="result">Bereit zum Drehen?</strong>
       </div>
       <button id="spin" type="button">Rad drehen</button>
-      <p>Alle sechs Themen haben die gleiche Gewinnchance.</p>
     </section>
     <div class="wheel-wrap">
       <div class="pointer" aria-hidden="true"></div>
       <canvas class="wheel" id="wheel" width="900" height="900" role="button" tabindex="0" aria-label="Glücksrad drehen"></canvas>
-      <div class="hub" aria-hidden="true">SPIN<br>LEARN<br>WIN</div>
+      <div class="hub" aria-hidden="true">
+        SPIN<br>LEARN<br>WIN
+        <svg viewBox="0 0 32 32"><path d="M4 13h24v5H4zM7 18v10h18V18M16 13v15M16 13c-11 0-9-9-4-7 3 1 4 7 4 7Zm0 0c11 0 9-9 4-7-3 1-4 7-4 7Z"/></svg>
+      </div>
     </div>
   </main>
+  <div id="confetti" aria-hidden="true"></div>
   <script>
     const segments = [
       { name: "Arthrex Experience", lines: ["Arthrex", "Experience"], color: "#0575D6", text: "#FFFFFF" },
@@ -162,7 +183,11 @@
 
     function drawWheel() {
       const center = canvas.width / 2;
-      const radius = center;
+      const radius = center - 35;
+      context.fillStyle = "#161617";
+      context.beginPath();
+      context.arc(center, center, center, 0, 2 * Math.PI);
+      context.fill();
       segments.forEach((segment, index) => {
         const angle = -Math.PI / 2 + index * sector;
         context.beginPath();
@@ -176,16 +201,83 @@
         context.stroke();
 
         context.save();
-        context.translate(center + Math.cos(angle) * radius * .67, center + Math.sin(angle) * radius * .67);
+        context.translate(center + Math.cos(angle) * radius * .66, center + Math.sin(angle) * radius * .66);
         context.fillStyle = segment.text;
         context.font = '600 30px "Proxima Nova", Arial, sans-serif';
         context.textAlign = "center";
         context.textBaseline = "middle";
         segment.lines.forEach((line, lineIndex) => {
-          context.fillText(line, 0, (lineIndex - (segment.lines.length - 1) / 2) * 37, radius * .49);
+          context.fillText(line, 0, (lineIndex - (segment.lines.length - 1) / 2) * 37 - 20, radius * .49);
         });
+        drawIcon(context, index, segment.text);
         context.restore();
       });
+      for (let i = 0; i < 30; i++) {
+        const angle = i * 2 * Math.PI / 30;
+        context.beginPath();
+        context.arc(center + Math.cos(angle) * (center - 17), center + Math.sin(angle) * (center - 17), 6, 0, 2 * Math.PI);
+        context.fillStyle = "#FFFFFF";
+        context.fill();
+      }
+    }
+
+    function drawIcon(ctx, index, color) {
+      ctx.save();
+      ctx.translate(0, 46);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      if (index === 0) {
+        ctx.arc(0, -8, 10, 0, 2 * Math.PI);
+        ctx.moveTo(-20, 25); ctx.arc(0, 25, 20, Math.PI, 0);
+        ctx.moveTo(-26, -6); ctx.arc(-26, -6, 7, 0, 2 * Math.PI);
+        ctx.moveTo(26, -6); ctx.arc(26, -6, 7, 0, 2 * Math.PI);
+      } else if (index === 1) {
+        ctx.moveTo(-32, 24); ctx.lineTo(-32, -4); ctx.lineTo(0, -25); ctx.lineTo(32, -4); ctx.lineTo(32, 24);
+        ctx.moveTo(-38, 24); ctx.lineTo(38, 24);
+        ctx.moveTo(-8, 24); ctx.lineTo(-8, 4); ctx.lineTo(8, 4); ctx.lineTo(8, 24);
+      } else if (index === 2) {
+        ctx.moveTo(-30, 25); ctx.lineTo(31, 25);
+        ctx.moveTo(-23, 18); ctx.lineTo(-23, 3);
+        ctx.moveTo(-7, 18); ctx.lineTo(-7, -6);
+        ctx.moveTo(9, 18); ctx.lineTo(9, -15);
+        ctx.moveTo(25, 18); ctx.lineTo(25, -25);
+      } else if (index === 3) {
+        ctx.arc(0, 0, 27, 0, 2 * Math.PI);
+        ctx.moveTo(15, 0); ctx.arc(0, 0, 15, 0, 2 * Math.PI);
+        ctx.moveTo(0, 0); ctx.lineTo(30, -30); ctx.moveTo(18, -30); ctx.lineTo(30, -30); ctx.lineTo(30, -18);
+      } else if (index === 4) {
+        ctx.arc(0, -6, 21, Math.PI * .15, Math.PI * .85, true);
+        ctx.lineTo(-10, 18); ctx.lineTo(10, 18); ctx.lineTo(12, 10);
+        ctx.moveTo(-8, 25); ctx.lineTo(8, 25);
+      } else {
+        ctx.moveTo(-32, -7); ctx.lineTo(0, -22); ctx.lineTo(32, -7); ctx.lineTo(0, 7); ctx.closePath();
+        ctx.moveTo(-20, 1); ctx.lineTo(-20, 16); ctx.lineTo(0, 24); ctx.lineTo(20, 16); ctx.lineTo(20, 1);
+        ctx.moveTo(32, -7); ctx.lineTo(32, 20);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function celebrate(reducedMotion) {
+      const container = document.getElementById("confetti");
+      const colors = ["#0575D6", "#4CAFFF", "#FFFFFF", "#989A9B", "#DEE2E6"];
+      for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        container.appendChild(piece);
+        const duration = reducedMotion ? 1000 : 2400 + Math.random() * 1200;
+        const animation = piece.animate(
+          [{ transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+           { transform: `translate(${(Math.random() - .5) * 220}px, 110vh) rotate(${Math.random() * 1000}deg)`, opacity: 1 }],
+          { duration, delay: reducedMotion ? 0 : Math.random() * 300, easing: "ease-in", fill: "forwards" }
+        );
+        animation.finished.then(() => piece.remove());
+      }
     }
 
     function randomFraction() {
@@ -214,6 +306,7 @@
       canvas.style.transform = `rotate(${rotation}deg)`;
       animation.cancel();
       result.textContent = segments[choice].name;
+      celebrate(reducedMotion);
       button.disabled = false;
     }
 
