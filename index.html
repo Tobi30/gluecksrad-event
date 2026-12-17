@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -147,17 +147,17 @@
   <main>
     <section>
       <div class="eyebrow">Spin · Learn · Win</div>
-      <h1>Das Glücksrad</h1>
-      <p>Das Rad entscheidet zufällig, welches Thema als Nächstes dran ist.</p>
+      <h1>Spin the wheel</h1>
+      <p>Discover your next topic at random.</p>
       <div class="result" aria-live="polite" aria-atomic="true">
-        <span>Ergebnis</span>
-        <strong id="result">Bereit zum Drehen?</strong>
+        <span>Result</span>
+        <strong id="result">Ready to spin?</strong>
       </div>
-      <button id="spin" type="button">Rad drehen</button>
+      <button id="spin" type="button">Spin the wheel</button>
     </section>
     <div class="wheel-wrap">
       <div class="pointer" aria-hidden="true"></div>
-      <canvas class="wheel" id="wheel" width="900" height="900" role="button" tabindex="0" aria-label="Glücksrad drehen"></canvas>
+      <canvas class="wheel" id="wheel" width="900" height="900" role="button" tabindex="0" aria-label="Spin the wheel"></canvas>
       <div class="hub" aria-hidden="true">
         SPIN<br>LEARN<br>WIN
         <svg viewBox="0 0 32 32"><path d="M4 13h24v5H4zM7 18v10h18V18M16 13v15M16 13c-11 0-9-9-4-7 3 1 4 7 4 7Zm0 0c11 0 9-9 4-7-3 1-4 7-4 7Z"/></svg>
@@ -167,12 +167,12 @@
   <div id="confetti" aria-hidden="true"></div>
   <script>
     const segments = [
-      { name: "Arthrex Experience", lines: ["Arthrex", "Experience"], color: "#0575D6", text: "#FFFFFF" },
-      { name: "Campus", lines: ["Campus"], color: "#EDF0F2", text: "#161617" },
-      { name: "Health Economics and Value", lines: ["Health", "Economics", "and Value"], color: "#989A9B", text: "#000000" },
-      { name: "Sales Excellence", lines: ["Sales", "Excellence"], color: "#082645", text: "#FFFFFF" },
-      { name: "ARTI", lines: ["ARTI"], color: "#535659", text: "#FFFFFF" },
-      { name: "Research and Med Ed", lines: ["Research", "and Med Ed"], color: "#DEE2E6", text: "#161617" }
+      { name: "Arthrex Experience", lines: ["Arthrex", "Experience"], color: "#2C62C6", text: "#FFFFFF" },
+      { name: "Campus", lines: ["Campus"], color: "#5F9960", text: "#FFFFFF" },
+      { name: "Health Economics and Value", lines: ["Health", "Economics", "and Value"], color: "#F1C85E", text: "#000000" },
+      { name: "Sales Excellence", lines: ["Sales", "Excellence"], color: "#DB6F39", text: "#FFFFFF" },
+      { name: "ARTI", lines: ["ARTI"], color: "#BD3A33", text: "#FFFFFF" },
+      { name: "Research and Med Ed", lines: ["Research", "and Med Ed"], color: "#664B9C", text: "#FFFFFF" }
     ];
     const canvas = document.getElementById("wheel");
     const context = canvas.getContext("2d");
@@ -263,7 +263,7 @@
 
     function celebrate(reducedMotion) {
       const container = document.getElementById("confetti");
-      const colors = ["#0575D6", "#4CAFFF", "#FFFFFF", "#989A9B", "#DEE2E6"];
+      const colors = segments.map(segment => segment.color).concat("#FFFFFF");
       for (let i = 0; i < 90; i++) {
         const piece = document.createElement("span");
         piece.className = "confetti-piece";
@@ -290,7 +290,7 @@
     async function spin() {
       if (button.disabled) return;
       button.disabled = true;
-      result.textContent = "Das Rad dreht sich …";
+      result.textContent = "Spinning…";
       const choice = Math.floor(randomFraction() * segments.length);
       const offset = (randomFraction() - .5) * 42;
       const current = ((rotation % 360) + 360) % 360;
@@ -299,7 +299,7 @@
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const animation = canvas.animate(
         [{ transform: `rotate(${rotation}deg)` }, { transform: `rotate(${next}deg)` }],
-        { duration: reducedMotion ? 1 : 5200, easing: "cubic-bezier(.12,.7,.12,1)", fill: "forwards" }
+        { duration: reducedMotion ? 1 : 8200, easing: "cubic-bezier(.12,.7,.12,1)", fill: "forwards" }
       );
       await animation.finished;
       rotation = next % 360;
